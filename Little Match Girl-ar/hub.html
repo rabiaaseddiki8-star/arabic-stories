@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>هيا نستمع ونقرأ – القصة العربية</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cairo (Arabic) & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Cairo', 'Fredoka', system-ui, sans-serif;
+      background: #f0f7ff;
+      color: #1e293b;
+      margin: 0;
+      padding: 10px 8px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    body.modal-open {
+      overflow: hidden !important;
+      position: fixed;
+      width: 100%;
+      height: 100%;
+    }
+
+    html[dir="ltr"] body {
+      font-family: 'Fredoka', 'Cairo', system-ui, sans-serif;
+    }
+
+    /* البطاقة الرئيسية */
+    .hub-shell {
+      width: 100%;
+      max-width: 1120px;
+      background: #ffffff;
+      border-radius: 26px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08), 0 2px 10px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+      border: 1px solid #dbeafe;
+    }
+
+    /* =========================================================================
+       البنر الأزرق المتموّج العلوي
+       ========================================================================= */
+    .hero-banner-wrap {
+      position: relative;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .hero-blue-bg {
+      position: relative;
+      background: linear-gradient(180deg, #1e3a8a 0%, #2563eb 55%, #38bdf8 100%);
+      padding: 20px 14px 56px;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .hero-blue-bg {
+        padding: 28px 32px 78px;
+      }
+    }
+
+    .hero-blue-bg::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 25%, rgba(255,255,255,0.18) 0 2px, transparent 3px),
+        radial-gradient(circle at 82% 22%, rgba(255,255,255,0.16) 0 2px, transparent 3px),
+        radial-gradient(circle at 50% 15%, rgba(253,224,71,0.22) 0 2.5px, transparent 3.5px),
+        radial-gradient(circle at 30% 65%, rgba(255,255,255,0.12) 0 2px, transparent 3px);
+      pointer-events: none;
+    }
+
+    .hero-wave-svg {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      width: 100%;
+      height: 42px;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 -6px 8px rgba(15, 23, 42, 0.16));
+    }
+
+    @media (min-width: 768px) {
+      .hero-wave-svg {
+        height: 68px;
+      }
+    }
+
+    .hero-ar-title {
+      text-shadow: 0 3px 12px rgba(15, 23, 42, 0.35);
+    }
+
+    /* عنوان القصة الملون (يظهر دائماً حتى مع وجود صورة العنوان) */
+    .colorful-story-title {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.28em;
+      line-height: 1.3;
+      margin-top: 4px;
+    }
+
+    .colorful-chunk {
+      display: inline-block;
+      font-weight: 900;
+      paint-order: stroke fill;
+      -webkit-text-stroke: 5px #ffffff;
+      text-shadow:
+        0 4px 10px rgba(15, 23, 42, 0.35),
+        0 2px 0 #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      .colorful-chunk {
+        -webkit-text-stroke: 3.5px #ffffff;
+      }
+    }
+
+    .colorful-word-space {
+      display: inline-block;
+      width: 0.25em;
+    }
+
+    /* الأزرار التفاعلية */
+    .action-btn {
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, filter 0.16s ease;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .action-btn:hover { filter: brightness(1.05); transform: translateY(-2px); }
+    .action-btn:active { transform: translateY(1px) scale(0.98); }
+
+    /* أشرطة الموجة الصوتية المتحركة باللون الأزرق */
+    .wave-bars {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+    }
+    .wave-bars span {
+      display: block;
+      width: 3px;
+      height: 6px;
+      border-radius: 999px;
+      background: #2563eb;
+      transition: height 0.2s ease;
+    }
+    .wave-bars.playing span {
+      animation: waveBounce 0.9s ease-in-out infinite;
+    }
+    .wave-bars.playing span:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bars.playing span:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bars.playing span:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bars.playing span:nth-child(5) { animation-delay: 0.2s; }
+
+    @keyframes waveBounce {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    /* شريط تمرير الصوت باللون الأزرق */
+    input[type="range"].audio-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: #dbeafe;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].audio-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+    }
+    input[type="range"].audio-range::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.97); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .modal-anim { animation: modalPop 0.2s ease-out forwards; }
+
+    /* نافذة العرض بملء الشاشة (تُستخدم عند تفعيل الفيديو أو اللعبة لاحقاً) */
+    #fullscreenModal {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 9999;
+      padding: 0;
+    }
+
+    @media (min-width: 640px) {
+      #fullscreenModal:not(.is-expanded) {
+        padding: 16px;
+      }
+    }
+
+    #modalBox {
+      width: 100%;
+      height: 100%;
+      max-width: 1152px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #0f172a;
+      overflow: hidden;
+    }
+
+    @media (min-width: 640px) {
+      #fullscreenModal:not(.is-expanded) #modalBox {
+        border-radius: 18px;
+        border: 1px solid #334155;
+      }
+    }
+
+    #fullscreenModal.is-expanded {
+      padding: 0 !important;
+      background: #000000 !important;
+    }
+
+    #fullscreenModal.is-expanded #modalBox {
+      max-width: 100% !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+
+    #modalContentArea {
+      position: relative;
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .modal-iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hub-shell">
+
+    <!-- =======================================================================
+         البنر الأزرق المتموّج العلوي (غلاف الكتاب + العنوان + الشعار)
+         ======================================================================= -->
+    <header class="hero-banner-wrap">
+      <div class="hero-blue-bg">
+        <div class="relative z-10 max-w-5xl mx-auto">
+
+          <div class="grid grid-cols-1 md:grid-cols-[235px_1fr_135px] items-center gap-4 md:gap-5">
+
+            <!-- 1) العنوان الرئيسي واسم القصة -->
+            <div class="order-1 md:order-2 text-center px-1">
+              <h1 id="uiBannerHeading" class="hero-ar-title text-2xl sm:text-4xl md:text-[40px] font-black text-white leading-tight mb-2.5">
+                هَيَّا نَسْتَمِعْ وَنَقْرَأْ!
+              </h1>
+              <!-- صورة عنوان القصة إن وُجدت على GitHub + الاسم الملون يظهر دائماً معها -->
+              <img id="bookCoverTitleImg" alt="عنوان القصة" class="hidden mx-auto mb-1.5 max-h-20 sm:max-h-24 md:max-h-28 max-w-full w-auto object-contain drop-shadow-[0_6px_14px_rgba(15,23,42,0.35)] select-none" />
+              <div id="bookCoverTitle" class="colorful-story-title text-2xl sm:text-4xl md:text-[46px]"></div>
+            </div>
+
+            <!-- 2) غلاف الكتاب مكان صورة سيدرا (يظهر كاملاً بدون قص سواء كان عريضاً أو عمودياً) -->
+            <div class="order-2 md:order-1 flex justify-center">
+              <div class="flex items-center justify-center gap-3 md:block">
+                <div class="h-[112px] sm:h-[132px] md:h-[148px] min-w-[96px] max-w-[210px] sm:max-w-[235px] rounded-2xl overflow-hidden border-[3px] border-white/95 shadow-2xl bg-white/95 p-1 flex items-center justify-center shrink-0">
+                  <img id="bannerCovImg" alt="غلاف الكتاب" class="h-full w-auto max-w-full object-contain rounded-xl hidden" />
+                  <span id="bannerCovFallback" class="text-4xl sm:text-5xl select-none">📖</span>
+                </div>
+
+                <!-- الشعار بجانب الغلاف على الهاتف -->
+                <div class="md:hidden w-[78px] h-[98px] sm:w-[88px] sm:h-[110px] rounded-2xl bg-white p-1.5 shadow-xl border-2 border-sky-200/80 flex items-center justify-center shrink-0 overflow-hidden">
+                  <img id="bannerLogoImgMobile" alt="Cogito KIDS" class="max-w-full max-h-full w-full h-full object-contain hidden" />
+                  <div id="bannerLogoFallbackMobile" class="text-center leading-tight px-1">
+                    <div class="text-base">☀️</div>
+                    <div class="text-[10px] font-black text-blue-700">Cogito</div>
+                    <div class="text-[9px] font-black text-sky-500">KIDS</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3) الشعار على الحاسوب -->
+            <div class="hidden md:flex order-3 justify-center">
+              <div class="w-[106px] h-[134px] rounded-2xl bg-white p-2 shadow-xl border-2 border-sky-200/80 flex items-center justify-center overflow-hidden">
+                <img id="bannerLogoImg" alt="Cogito KIDS" class="w-full h-full object-contain hidden" />
+                <div id="bannerLogoFallback" class="text-center leading-tight">
+                  <div class="text-2xl mb-1">☀️</div>
+                  <div class="text-sm font-black text-blue-700">Cogito</div>
+                  <div class="text-xs font-black text-sky-500">KIDS</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- التموج الأبيض أسفل البنر الأزرق -->
+        <svg class="hero-wave-svg" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,45 C180,120 340,120 520,55 C700,-10 860,115 1080,95 C1240,80 1350,25 1440,40 L1440,120 L0,120 Z" fill="#ffffff"></path>
+        </svg>
+      </div>
+    </header>
+
+    <div class="px-3.5 pb-6 pt-2 sm:px-6 sm:pb-8">
+      <!-- شريط الترحيب ومبدّل لغة الواجهة -->
+      <div class="bg-gradient-to-l from-sky-50/90 via-blue-50/50 to-white border border-sky-100 rounded-2xl px-4 py-3 mb-6 flex flex-col md:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-center md:text-start flex-col sm:flex-row">
+          <span id="uiWelcomeTag" class="inline-flex items-center gap-1 bg-white border border-sky-200 text-blue-700 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-sm shrink-0">
+            ✨ مرحباً يا أصدقائي الصغار ✨
+          </span>
+          <p id="uiMainSub" class="text-xs sm:text-sm text-slate-600 font-bold">
+            افتح كتابك، اضغط على التشغيل، واستمع إلى القصة باللغة العربية!
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap justify-center">
+          <div id="uiChooseLang" class="text-[11px] font-bold text-slate-500 flex items-center gap-1">
+            <span>🌐</span>
+            <span>لغة الواجهة:</span>
+          </div>
+          <div class="inline-flex items-center bg-white border border-slate-200 rounded-2xl p-1 shadow-sm gap-1">
+            <button type="button" data-lang="ar" onclick="setLanguage('ar')" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all bg-blue-600 text-white shadow">
+              العربية
+            </button>
+            <button type="button" data-lang="fr" onclick="setLanguage('fr')" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+              Français
+            </button>
+            <button type="button" data-lang="en" onclick="setLanguage('en')" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-100">
+              English
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- شبكة الأنشطة (بطاقة واحدة متوسطة الآن، وتتسع تلقائياً عند تفعيل الفيديو أو اللعبة لاحقاً) -->
+      <div id="activitiesGrid" class="grid grid-cols-1 gap-5 max-w-xl mx-auto">
+
+        <!-- ===============================================================
+             النشاط الصوتي (مفعّل الآن - باللغة العربية)
+             =============================================================== -->
+        <article id="cardAudio" class="bg-sky-50/55 border-2 border-sky-200/90 rounded-3xl p-5 flex flex-col justify-between gap-4 shadow-sm">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-600/25 shrink-0 text-xl">
+                🔊
+              </div>
+              <div class="min-w-0">
+                <span id="uiActAudioBadge" class="inline-block bg-sky-100 text-blue-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-0.5">
+                  🎧 أستمع وأقرأ بالعربية
+                </span>
+                <h2 id="uiActAudioTitle" class="text-base sm:text-xl font-extrabold text-slate-800 truncate">
+                  استمع إلى القصة وتابع من كتابك
+                </h2>
+              </div>
+            </div>
+
+            <div id="uiActAudioDesc" class="bg-white/95 border border-sky-100 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed">
+              اضغط على زر التشغيل وتابع القراءة في قصتك الورقية، ويمكنك إبطاء الصوت لتتعلم النطق الصحيح بسهولة.
+            </div>
+          </div>
+
+          <div class="bg-white border border-sky-100 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2.5 text-xs font-bold text-slate-500">
+              <span id="audioStatusTxt">جاهز للاستماع والمتابعة</span>
+              <div class="flex items-center gap-2" dir="ltr">
+                <div id="waveBars" class="wave-bars">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span id="audioTimeTxt" class="font-mono text-blue-700 font-bold">0:00 / 0:00</span>
+              </div>
+            </div>
+
+            <input type="range" id="audioSeekBar" aria-label="تقديم أو تأخير الصوت" class="audio-range mb-3" min="0" max="100" value="0" step="0.1" oninput="seekAudio(this.value)" />
+
+            <!-- التحكم في سرعة القراءة -->
+            <div class="flex items-center justify-between gap-1 mb-3.5 bg-sky-50/80 rounded-xl p-2 border border-sky-100">
+              <span id="uiSpeedLabel" class="text-[11px] font-extrabold text-blue-800 px-1">🐢 سرعة القراءة:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-rate="0.65" onclick="setSpeed(0.65)" class="spd-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-blue-700 border border-sky-200 hover:bg-sky-100">0.65x</button>
+                <button type="button" data-rate="0.8" onclick="setSpeed(0.8)" class="spd-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-blue-700 border border-sky-200 hover:bg-sky-100">0.8x</button>
+                <button type="button" data-rate="1" onclick="setSpeed(1)" class="spd-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-blue-600 text-white border border-blue-600">1x</button>
+                <button type="button" data-rate="1.2" onclick="setSpeed(1.2)" class="spd-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-white text-blue-700 border border-sky-200 hover:bg-sky-100">1.2x</button>
+              </div>
+            </div>
+
+            <button type="button" id="btnAudioPlay" onclick="toggleAudio()" class="action-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2">
+              <span id="audioPlayIcon">▶</span>
+              <span id="audioPlayLabel">استمع الآن</span>
+            </button>
+          </div>
+
+          <audio id="storyAudioEl" preload="metadata" playsinline></audio>
+        </article>
+
+        <!-- ===============================================================
+             بطاقة الفيديو (مخفية حالياً - تُفعَّل لاحقاً من الإعدادات)
+             =============================================================== -->
+        <article id="cardVideo" class="hidden bg-emerald-50/45 border-2 border-emerald-200/80 rounded-3xl p-4 flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/25 shrink-0 text-lg">
+                ▶
+              </div>
+              <div class="min-w-0">
+                <span id="uiActVideoBadge" class="inline-block bg-emerald-100 text-emerald-700 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
+                  🎬 أشاهد الفيديو
+                </span>
+                <h2 id="uiActVideoTitle" class="text-base sm:text-lg font-extrabold text-slate-800 truncate mt-0.5">
+                  فيديو القصة
+                </h2>
+              </div>
+            </div>
+
+            <div role="button" tabindex="0" onclick="openVideoModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openVideoModal();}" class="group relative aspect-video w-full rounded-2xl overflow-hidden border-2 border-white shadow-md cursor-pointer bg-slate-800 flex items-center justify-center">
+              <img id="videoThumbImg" alt="Video preview" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 hidden" />
+              <div id="videoThumbFallback" class="w-full h-full bg-gradient-to-br from-blue-700 via-sky-700 to-slate-800 flex items-center justify-center text-5xl">
+                <span>📖</span>
+              </div>
+              <div class="absolute inset-0 bg-slate-950/35 group-hover:bg-slate-950/25 transition-colors flex flex-col items-center justify-center p-3 text-center">
+                <div class="w-14 h-14 rounded-full bg-white/95 text-emerald-600 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform mb-2 pl-0.5 text-xl">
+                  ▶
+                </div>
+                <span id="uiVideoCaption" class="text-white text-xs sm:text-sm font-extrabold drop-shadow bg-black/35 px-3 py-1 rounded-full">
+                  شاهد القصة الآن
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" onclick="openVideoModal()" class="action-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+            <span>📺</span>
+            <span id="uiActVideoBtn">مشاهدة الفيديو (ملء الشاشة)</span>
+          </button>
+        </article>
+
+        <!-- ===============================================================
+             بطاقة اللعبة والشهادة (مخفية حالياً - تُفعَّل لاحقاً من الإعدادات)
+             =============================================================== -->
+        <article id="cardGame" class="hidden bg-amber-50/55 border-2 border-amber-200/80 rounded-3xl p-4 flex-col justify-between gap-3.5">
+          <div>
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-full bg-amber-500 text-white flex items-center justify-center shadow-md shadow-amber-500/25 shrink-0 text-lg">
+                ☆
+              </div>
+              <div class="min-w-0">
+                <span id="uiActGameBadge" class="inline-block bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-0.5">
+                  🎮 اللعب والشهادة
+                </span>
+                <h2 id="uiActGameTitle" class="text-base sm:text-lg font-extrabold text-slate-800 truncate">
+                  هيا نلعب ونفوز!
+                </h2>
+              </div>
+            </div>
+
+            <div id="uiActGameDesc" class="bg-white/90 border border-amber-100 rounded-2xl p-3 text-xs text-slate-600 font-semibold leading-relaxed">
+              والآن هيا لنلعب ونفهم القصة ونثبّت المفردات، وبعدها نأخذ شهادة!
+            </div>
+          </div>
+
+          <div class="bg-white border border-amber-100 rounded-2xl p-4 shadow-sm text-center flex flex-col gap-2">
+            <div class="flex items-center justify-center gap-3 text-3xl mb-1 select-none">
+              <span>🌟</span>
+              <span>🎓</span>
+              <span>🏆</span>
+            </div>
+
+            <button type="button" onclick="openGameModal()" class="action-btn w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-sm shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2">
+              <span>🎮</span>
+              <span id="uiActGameBtn">ابدأ اللعبة الآن</span>
+            </button>
+
+            <a id="gameDirectLink" href="index.html" target="_blank" rel="noopener" class="action-btn w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs flex items-center justify-center gap-1.5">
+              <span>↗</span>
+              <span id="uiActGameDirectBtn">فتح اللعبة في صفحة كبيرة مستقلة</span>
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       نافذة عرض الفيديو أو اللعبة بملء الشاشة (جاهزة للاستخدام لاحقاً)
+       ========================================================================= -->
+  <div id="fullscreenModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" class="hidden bg-slate-950/95 backdrop-blur-sm flex-col">
+    <div id="modalBox" class="shadow-2xl modal-anim">
+      <div id="modalHeader" class="flex items-center justify-between gap-2 px-3 sm:px-4 py-2 bg-slate-900 border-b border-slate-800 text-white shrink-0">
+        <div id="modalTitle" class="font-bold text-xs sm:text-base truncate">القصة</div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a id="directOpenBtn" href="index.html" target="_blank" rel="noopener" class="hidden bg-amber-500 hover:bg-amber-400 text-slate-950 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold items-center gap-1">
+            <span>↗</span>
+            <span id="uiDirectOpenBtn">صفحة كاملة</span>
+          </a>
+          <button type="button" onclick="toggleExpandedFullscreen()" class="bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1">
+            <span>⛶</span>
+            <span id="uiTrueFsBtn">تكبير</span>
+          </button>
+          <button type="button" onclick="closeFullscreenModal()" class="bg-rose-600 hover:bg-rose-500 text-white px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold flex items-center gap-1">
+            <span>✕</span>
+            <span id="uiCloseBtn">إغلاق</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="modalContentArea">
+        <div id="modalInnerStage" class="absolute inset-0 w-full h-full flex items-center justify-center"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       إعدادات القصة والربط مع GitHub (عدّلي هذا القسم فقط لكل قصة جديدة!)
+       ========================================================================= */
+    const STORY_HUB_CONFIG = {
+      storyEmoji: "📖",
+
+      // 1) اسم القصة باللغات الثلاث
+      storyName: {
+        ar: "بائعة الكبريت",
+        fr: "La petite fille",
+        en: "THE LITTLE GIRL"
+      },
+
+      // 2) مسار مجلد الملفات على GitHub:
+      // - إذا رفعتِ هذا الملف (hub_ar.html) داخل نفس مجلد الصور والصوت على GitHub، اتركيه فارغاً ""
+      // - أما إذا لصقتِ الكود مباشرة داخل Google Sites، ضعي رابط مجلد GitHub Pages هنا مع / في النهاية
+      //   مثال: "https://username.github.io/my-stories/story1/"
+      githubBaseUrl: "",
+
+      // 3) التحكم فيما يظهر حالياً في الصفحة:
+      // الآن الصوت فقط مفعّل (true)، وعندما تجهّزين الفيديو أو اللعبة لاحقاً غيّري false إلى true
+      showAudio: true,
+      showVideo: false,
+      showGame: false,
+
+      // 4) ملف الصوت العربي على GitHub (يدعم البحث التلقائي في حال اختلاف الأحرف الكبيرة/الصغيرة)
+      audioCandidates: [
+        "ar.mp3", "ar.MP3", "audio.mp3", "audio.MP3",
+        "audio/ar.mp3", "audio/ar.MP3"
+      ],
+
+      // 5) رابط فيديو يوتيوب (املئيه لاحقاً مع showVideo: true)
+      youtubeUrl: "",
+
+      // 6) ملف اللعبة التفاعلية على GitHub (فعّلي showGame: true لاحقاً عندما تصبح جاهزة)
+      gameUrl: "index.html",
+
+      // 7) صور الشعار وغلاف الكتاب على GitHub (يتعرّف تلقائياً على الصيغة وحالة الأحرف)
+      logoCandidates: [
+        "logo.png", "logo.PNG", "logo.jpg", "logo.JPG", "logo.jpeg", "logo.webp",
+        "images/logo.png", "images/logo.jpg", "images/logo.jpeg", "images/logo.webp"
+      ],
+      coverCandidates: [
+        "cover.jpg", "cover.JPG", "cover.png", "cover.PNG", "cover.jpeg", "cover.webp",
+        "cov.jpg", "cov.JPG", "cov.png", "cov.PNG", "cov.jpeg", "cov.webp",
+        "images/cover.jpg", "images/cover.png", "images/cov.jpg", "images/cov.png"
+      ],
+      titleCandidates: [
+        "title.png", "title.PNG", "title.webp", "title.jpg", "title.jpeg",
+        "images/title.png", "images/title.webp", "images/title.jpg", "images/title.jpeg"
+      ]
+    };
+
+    /* =========================================================================
+       نصوص الواجهة باللغات الثلاث (العربية / الفرنسية / الإنجليزية)
+       ========================================================================= */
+    const I18N = {
+      ar: {
+        dir: "rtl",
+        bannerHeading: "هَيَّا نَسْتَمِعْ وَنَقْرَأْ!",
+        welcomeTag: "✨ مرحباً يا أصدقائي الصغار ✨",
+        mainSub: "افتح كتابك، اضغط على التشغيل، واستمع إلى القصة باللغة العربية!",
+        chooseLang: "لغة الواجهة:",
+        actAudioBadge: "🎧 أستمع وأقرأ بالعربية",
+        actAudioTitle: `قصة: ${STORY_HUB_CONFIG.storyName.ar}`,
+        actAudioDesc: "اضغط على زر التشغيل وتابع القراءة في قصتك الورقية، ويمكنك إبطاء الصوت لتتعلم النطق الصحيح بسهولة.",
+        readyTxt: "جاهز للاستماع والمتابعة",
+        playingTxt: "جاري تشغيل القصة...",
+        speedLabel: "🐢 سرعة القراءة:",
+        playNow: "استمع الآن",
+        pauseNow: "إيقاف مؤقت",
+        actVideoBadge: "🎬 أشاهد الفيديو",
+        actVideoTitle: `فيديو قصة ${STORY_HUB_CONFIG.storyName.ar}`,
+        videoCaption: `شاهد قصة: ${STORY_HUB_CONFIG.storyName.ar}`,
+        actVideoBtn: "مشاهدة الفيديو (ملء الشاشة)",
+        actGameBadge: "🎮 اللعب والشهادة",
+        actGameTitle: "هيا نلعب ونفوز!",
+        actGameDesc: "والآن هيا لنلعب ونفهم القصة ونثبّت المفردات، وبعدها نأخذ شهادة!",
+        actGameBtn: "ابدأ اللعبة الآن",
+        actGameDirectBtn: "فتح اللعبة في صفحة كبيرة مستقلة",
+        trueFs: "تكبير",
+        directOpen: "صفحة كاملة",
+        close: "إغلاق",
+        loadingGame: "جاري تحميل اللعبة...",
+        audioErr: file => `⚠️ لم يتم العثور على ملف الصوت (${file})`
+      },
+      fr: {
+        dir: "ltr",
+        bannerHeading: "Écoutons et lisons l'histoire !",
+        welcomeTag: "✨ Bonjour les petits amis ✨",
+        mainSub: "Ouvre ton livre, appuie sur lecture et écoute l'histoire en arabe !",
+        chooseLang: "Langue :",
+        actAudioBadge: "🎧 Écouter et lire en arabe",
+        actAudioTitle: `Histoire : ${STORY_HUB_CONFIG.storyName.fr}`,
+        actAudioDesc: "Appuie sur lecture et suis sur ton livre papier. Tu peux ralentir la voix pour mieux apprendre à lire.",
+        readyTxt: "Prêt pour l'écoute",
+        playingTxt: "Lecture en cours...",
+        speedLabel: "🐢 Vitesse :",
+        playNow: "Écouter maintenant",
+        pauseNow: "Pause",
+        actVideoBadge: "🎬 Regarder la vidéo",
+        actVideoTitle: `Vidéo : ${STORY_HUB_CONFIG.storyName.fr}`,
+        videoCaption: `Regarder : ${STORY_HUB_CONFIG.storyName.fr}`,
+        actVideoBtn: "Regarder (Plein écran)",
+        actGameBadge: "🎮 Jeu et Certificat",
+        actGameTitle: "Jouons et gagnons !",
+        actGameDesc: "Maintenant, jouons pour comprendre l'histoire et gagner un certificat !",
+        actGameBtn: "Lancer le jeu",
+        actGameDirectBtn: "Ouvrir en grande page",
+        trueFs: "Agrandir",
+        directOpen: "Pleine page",
+        close: "Fermer",
+        loadingGame: "Chargement du jeu...",
+        audioErr: file => `⚠️ Fichier audio introuvable (${file})`
+      },
+      en: {
+        dir: "ltr",
+        bannerHeading: "Let's Listen & Read!",
+        welcomeTag: "✨ Hello little friends ✨",
+        mainSub: "Open your storybook, press play, and listen to the story in Arabic!",
+        chooseLang: "Interface:",
+        actAudioBadge: "🎧 Listen & Read in Arabic",
+        actAudioTitle: `Story: ${STORY_HUB_CONFIG.storyName.en}`,
+        actAudioDesc: "Press play and follow along in your printed book. You can slow down the audio to practice reading!",
+        readyTxt: "Ready to listen",
+        playingTxt: "Playing story...",
+        speedLabel: "🐢 Speed:",
+        playNow: "Listen Now",
+        pauseNow: "Pause",
+        actVideoBadge: "🎬 Watch Video",
+        actVideoTitle: `${STORY_HUB_CONFIG.storyName.en} Video`,
+        videoCaption: `Watch: ${STORY_HUB_CONFIG.storyName.en}`,
+        actVideoBtn: "Watch Video (Fullscreen)",
+        actGameBadge: "🎮 Game & Certificate",
+        actGameTitle: "Let's Play & Win!",
+        actGameDesc: "Now let's play fun games to understand the story and earn a certificate!",
+        actGameBtn: "Start Game Now",
+        actGameDirectBtn: "Open Game in Full Page",
+        trueFs: "Expand",
+        directOpen: "Full Page",
+        close: "Close",
+        loadingGame: "Loading game...",
+        audioErr: file => `⚠️ Audio file not found (${file})`
+      }
+    };
+
+    const byId = id => document.getElementById(id);
+
+    let currentLang = "ar";
+    let currentSpeed = 1;
+    let audioCandidateIndex = 0;
+    let savedScrollY = 0;
+
+    const audioEl = byId("storyAudioEl");
+    const waveBars = byId("waveBars");
+    const seekBar = byId("audioSeekBar");
+    const timeTxt = byId("audioTimeTxt");
+
+    /* دمج المسار مع رابط GitHub إن وُجد */
+    function resolveAssetUrl(path) {
+      const cleanPath = String(path || "").trim();
+      if (!cleanPath) return "";
+      if (/^https?:\/\//i.test(cleanPath)) return cleanPath;
+      const base = String(STORY_HUB_CONFIG.githubBaseUrl || "").trim();
+      if (!base) return cleanPath;
+      return base.replace(/\/+$/, "") + "/" + cleanPath.replace(/^\/+/, "");
+    }
+
+    /* تلوين اسم القصة تلقائياً (تلوين كل كلمة في العربية للحفاظ على اتصال الحروف، وكل حرف في اللغات اللاتينية) */
+    function renderColorfulStoryTitle(text) {
+      const container = byId("bookCoverTitle");
+      if (!container) return;
+
+      const palette = ["#e11d48", "#f97316", "#eab308", "#10b981", "#a855f7", "#ec4899", "#0284c7"];
+      const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+      const isArabic = /[\u0600-\u06FF]/.test(text);
+
+      container.innerHTML = "";
+      container.setAttribute("aria-label", text);
+      container.style.direction = isArabic ? "rtl" : "ltr";
+
+      if (isArabic) {
+        const tilts = [-2.5, 2.5, -2, 2, -3, 2];
+        words.forEach((word, idx) => {
+          const span = document.createElement("span");
+          span.className = "colorful-chunk";
+          span.textContent = word;
+          span.style.color = palette[idx % palette.length];
+          span.style.transform = `rotate(${tilts[idx % tilts.length]}deg)`;
+          container.appendChild(span);
+        });
+      } else {
+        const tilts = [-5, 4, -4, 5, -3, 4];
+        let colorIdx = 0;
+        words.forEach((word, wIdx) => {
+          const wordSpan = document.createElement("span");
+          wordSpan.className = "inline-flex items-center whitespace-nowrap";
+
+          [...word].forEach(ch => {
+            const span = document.createElement("span");
+            span.className = "colorful-chunk";
+            span.textContent = ch;
+            span.style.color = palette[colorIdx % palette.length];
+            span.style.transform = `rotate(${tilts[colorIdx % tilts.length]}deg)`;
+            colorIdx++;
+            wordSpan.appendChild(span);
+          });
+
+          container.appendChild(wordSpan);
+          if (wIdx < words.length - 1) {
+            const sp = document.createElement("span");
+            sp.className = "colorful-word-space";
+            container.appendChild(sp);
+          }
+        });
+      }
+    }
+
+    /* تجربة مسارات الصور المتعددة تلقائياً (مفيد جداً مع GitHub الحساس لحالة الأحرف) */
+    function bindImageWithFallbacks(imgId, fbId, candidates) {
+      const img = byId(imgId);
+      const fb = byId(fbId);
+      if (!img || !candidates || !candidates.length) return;
+
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= candidates.length) return;
+        img.src = resolveAssetUrl(candidates[idx++]);
+      };
+
+      img.onload = () => {
+        img.classList.remove("hidden");
+        if (fb) fb.classList.add("hidden");
+      };
+      img.onerror = tryNext;
+      tryNext();
+    }
+
+    function extractYoutubeId(url) {
+      const match = String(url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : "";
+    }
+
+    /* ضبط الشبكة حسب عدد الأنشطة المفعّلة (1، 2، أو 3) */
+    function setupVisibleActivities() {
+      const cardAudio = byId("cardAudio");
+      const cardVideo = byId("cardVideo");
+      const cardGame = byId("cardGame");
+      const grid = byId("activitiesGrid");
+
+      const showAudio = Boolean(STORY_HUB_CONFIG.showAudio);
+      const showVideo = Boolean(STORY_HUB_CONFIG.showVideo);
+      const showGame = Boolean(STORY_HUB_CONFIG.showGame);
+
+      cardAudio.classList.toggle("hidden", !showAudio);
+      cardAudio.classList.toggle("flex", showAudio);
+
+      cardVideo.classList.toggle("hidden", !showVideo);
+      cardVideo.classList.toggle("flex", showVideo);
+
+      cardGame.classList.toggle("hidden", !showGame);
+      cardGame.classList.toggle("flex", showGame);
+
+      const count = [showAudio, showVideo, showGame].filter(Boolean).length;
+      if (count === 1) {
+        grid.className = "grid grid-cols-1 gap-5 max-w-xl mx-auto";
+      } else if (count === 2) {
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-5 max-w-4xl mx-auto";
+      } else {
+        grid.className = "grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5";
+      }
+    }
+
+    /* تحميل ملف الصوت مع تجربة البدائل تلقائياً على GitHub */
+    function loadAudioCandidate(index) {
+      const list = STORY_HUB_CONFIG.audioCandidates || [];
+      if (!audioEl || index >= list.length) return;
+      audioCandidateIndex = index;
+      audioEl.src = resolveAssetUrl(list[index]);
+      audioEl.load();
+      applySpeed(currentSpeed);
+    }
+
+    audioEl.addEventListener("error", () => {
+      const list = STORY_HUB_CONFIG.audioCandidates || [];
+      if (audioCandidateIndex + 1 < list.length) {
+        loadAudioCandidate(audioCandidateIndex + 1);
+      }
+    });
+
+    /* تهيئة الصور والملف الصوتي والروابط */
+    function initPage() {
+      setupVisibleActivities();
+
+      const covFb = byId("bannerCovFallback");
+      if (covFb) covFb.textContent = STORY_HUB_CONFIG.storyEmoji;
+
+      // نمرّر null بدل bookCoverTitle حتى يبقى الاسم الملون ظاهراً دائماً حتى عند وجود صورة العنوان
+      bindImageWithFallbacks("bookCoverTitleImg", null, STORY_HUB_CONFIG.titleCandidates);
+      bindImageWithFallbacks("bannerCovImg", "bannerCovFallback", STORY_HUB_CONFIG.coverCandidates);
+      bindImageWithFallbacks("bannerLogoImg", "bannerLogoFallback", STORY_HUB_CONFIG.logoCandidates);
+      bindImageWithFallbacks("bannerLogoImgMobile", "bannerLogoFallbackMobile", STORY_HUB_CONFIG.logoCandidates);
+
+      const gameLink = byId("gameDirectLink");
+      if (gameLink) gameLink.href = resolveAssetUrl(STORY_HUB_CONFIG.gameUrl);
+
+      const ytId = extractYoutubeId(STORY_HUB_CONFIG.youtubeUrl);
+      const thumbCandidates = ytId
+        ? [`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`, ...STORY_HUB_CONFIG.coverCandidates]
+        : STORY_HUB_CONFIG.coverCandidates;
+      bindImageWithFallbacks("videoThumbImg", "videoThumbFallback", thumbCandidates);
+
+      loadAudioCandidate(0);
+    }
+
+    /* تبديل لغة الواجهة */
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "ar";
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = t.dir;
+
+      const currentStoryTitle = STORY_HUB_CONFIG.storyName[currentLang] || STORY_HUB_CONFIG.storyName.ar;
+      document.title = `${t.bannerHeading} – ${currentStoryTitle}`;
+      renderColorfulStoryTitle(currentStoryTitle);
+
+      const uiMap = {
+        uiBannerHeading: t.bannerHeading,
+        uiWelcomeTag: t.welcomeTag,
+        uiMainSub: t.mainSub,
+        uiActAudioBadge: t.actAudioBadge,
+        uiActAudioTitle: t.actAudioTitle,
+        uiActAudioDesc: t.actAudioDesc,
+        uiSpeedLabel: t.speedLabel,
+        uiActVideoBadge: t.actVideoBadge,
+        uiActVideoTitle: t.actVideoTitle,
+        uiVideoCaption: t.videoCaption,
+        uiActVideoBtn: t.actVideoBtn,
+        uiActGameBadge: t.actGameBadge,
+        uiActGameTitle: t.actGameTitle,
+        uiActGameDesc: t.actGameDesc,
+        uiActGameBtn: t.actGameBtn,
+        uiActGameDirectBtn: t.actGameDirectBtn,
+        uiTrueFsBtn: t.trueFs,
+        uiDirectOpenBtn: t.directOpen,
+        uiCloseBtn: t.close
+      };
+      Object.entries(uiMap).forEach(([id, txt]) => {
+        const el = byId(id);
+        if (el && txt !== undefined) el.textContent = txt;
+      });
+
+      const chooseEl = byId("uiChooseLang");
+      if (chooseEl) chooseEl.innerHTML = `<span>🌐</span><span>${t.chooseLang}</span>`;
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        const active = btn.dataset.lang === currentLang;
+        btn.className = `lang-btn px-3.5 py-1.5 rounded-xl text-xs transition-all ${active ? "font-extrabold bg-blue-600 text-white shadow" : "font-bold text-slate-600 hover:bg-slate-100"}`;
+      });
+
+      syncPlayStateUI();
+    }
+
+    /* التحكم بالصوت والسرعة */
+    function applySpeed(rate) {
+      currentSpeed = Number(rate) || 1;
+      if (!audioEl) return;
+      audioEl.playbackRate = currentSpeed;
+      ["preservesPitch", "mozPreservesPitch", "webkitPreservesPitch"].forEach(k => {
+        if (k in audioEl) audioEl[k] = true;
+      });
+    }
+
+    function setSpeed(rate) {
+      applySpeed(rate);
+      document.querySelectorAll(".spd-btn").forEach(btn => {
+        const active = Number(btn.dataset.rate) === currentSpeed;
+        btn.className = `spd-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold border ${active ? "bg-blue-600 text-white border-blue-600" : "bg-white text-blue-700 border-sky-200 hover:bg-sky-100"}`;
+      });
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function syncPlayStateUI() {
+      const t = I18N[currentLang];
+      const playing = !audioEl.paused && !audioEl.ended;
+      byId("audioPlayIcon").textContent = playing ? "⏸" : "▶";
+      byId("audioPlayLabel").textContent = playing ? t.pauseNow : t.playNow;
+      byId("audioStatusTxt").textContent = playing ? t.playingTxt : t.readyTxt;
+      waveBars.classList.toggle("playing", playing);
+    }
+
+    function toggleAudio() {
+      if (!audioEl.src) return;
+      if (audioEl.paused) {
+        applySpeed(currentSpeed);
+        audioEl.play().then(syncPlayStateUI).catch(() => {
+          const firstFile = (STORY_HUB_CONFIG.audioCandidates && STORY_HUB_CONFIG.audioCandidates[0]) || "ar.mp3";
+          byId("audioStatusTxt").textContent = I18N[currentLang].audioErr(firstFile);
+        });
+      } else {
+        audioEl.pause();
+        syncPlayStateUI();
+      }
+    }
+
+    function seekAudio(val) {
+      if (audioEl.duration) audioEl.currentTime = (val / 100) * audioEl.duration;
+    }
+
+    audioEl.addEventListener("loadedmetadata", () => {
+      timeTxt.textContent = `0:00 / ${formatTime(audioEl.duration)}`;
+      applySpeed(currentSpeed);
+    });
+    audioEl.addEventListener("timeupdate", () => {
+      timeTxt.textContent = `${formatTime(audioEl.currentTime)} / ${formatTime(audioEl.duration)}`;
+      if (audioEl.duration) seekBar.value = (audioEl.currentTime / audioEl.duration) * 100;
+    });
+    audioEl.addEventListener("ended", syncPlayStateUI);
+
+    /* نافذة الفيديو واللعبة بملء الشاشة (جاهزة عند التفعيل لاحقاً) */
+    function openModalWithContent(title, html, directUrl = "") {
+      audioEl.pause();
+      syncPlayStateUI();
+      byId("modalTitle").textContent = title;
+      const directBtn = byId("directOpenBtn");
+      if (directUrl) {
+        directBtn.href = directUrl;
+        directBtn.classList.remove("hidden");
+        directBtn.classList.add("flex");
+      } else {
+        directBtn.classList.add("hidden");
+        directBtn.classList.remove("flex");
+      }
+      byId("modalInnerStage").innerHTML = html;
+      showFullscreenModal();
+    }
+
+    function openVideoModal() {
+      const t = I18N[currentLang];
+      const ytId = extractYoutubeId(STORY_HUB_CONFIG.youtubeUrl);
+      if (!ytId) return;
+      const html = `<iframe src="https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&playsinline=1" class="modal-iframe" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
+      openModalWithContent(t.actVideoTitle, html, `https://www.youtube.com/watch?v=${ytId}`);
+    }
+
+    function openGameModal() {
+      const t = I18N[currentLang];
+      const resolvedGameUrl = resolveAssetUrl(STORY_HUB_CONFIG.gameUrl);
+      const html = `
+        <div id="gameLoader" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-slate-950 text-white gap-3 pointer-events-none">
+          <div class="w-10 h-10 border-4 border-amber-400 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-sm font-bold text-amber-200">${t.loadingGame}</p>
+        </div>
+        <iframe id="gameIframe" src="${resolvedGameUrl}" class="modal-iframe bg-slate-950" allow="fullscreen; autoplay; screen-wake-lock" allowfullscreen webkitallowfullscreen mozallowfullscreen></iframe>`;
+
+      openModalWithContent(
+        `${t.actGameTitle} – ${STORY_HUB_CONFIG.storyName[currentLang]}`,
+        html,
+        resolvedGameUrl
+      );
+
+      const iframe = byId("gameIframe");
+      const loader = byId("gameLoader");
+      if (iframe && loader) {
+        iframe.addEventListener("load", () => { loader.style.display = "none"; });
+      }
+    }
+
+    function showFullscreenModal() {
+      savedScrollY = window.scrollY || window.pageYOffset || 0;
+      document.body.classList.add("modal-open");
+      document.body.style.top = `-${savedScrollY}px`;
+      const m = byId("fullscreenModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeFullscreenModal() {
+      const m = byId("fullscreenModal");
+      m.classList.remove("is-expanded", "flex");
+      m.classList.add("hidden");
+      byId("modalInnerStage").innerHTML = "";
+      document.body.classList.remove("modal-open");
+      document.body.style.top = "";
+      window.scrollTo(0, savedScrollY);
+      exitNativeFullscreen();
+    }
+
+    function toggleExpandedFullscreen() {
+      const m = byId("fullscreenModal");
+      const willExpand = !m.classList.contains("is-expanded");
+      m.classList.toggle("is-expanded", willExpand);
+      if (willExpand) enterNativeFullscreen(m);
+      else exitNativeFullscreen();
+    }
+
+    function enterNativeFullscreen(el) {
+      try {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+        if (typeof req === "function") {
+          const p = req.call(el);
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch {}
+    }
+
+    function exitNativeFullscreen() {
+      try {
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement;
+        if (fsEl) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+          if (typeof exit === "function") {
+            const p = exit.call(document);
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          }
+        }
+      } catch {}
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      const m = byId("fullscreenModal");
+      if (!document.fullscreenElement && m.classList.contains("is-expanded")) {
+        m.classList.remove("is-expanded");
+      }
+    });
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeFullscreenModal();
+    });
+
+    // التشغيل الأولي
+    initPage();
+    setLanguage("ar");
+  </script>
+</body>
+</html>
